@@ -135,19 +135,14 @@ The distributed version may differ from the version described in the associated 
 If you use CLD Explorer in academic work, please cite the associated manuscript and the code version or GitHub commit used. Full bibliographic details and the DOI can be added following publication.
 
 ## Contact
-
-**Code development and technical enquiries**
+Dr Anna Pagani | King's College London, UK  
+Email: [anna.pagani@kcl.ac.uk](mailto:anna.pagani@kcl.ac.uk)
 
 Dr Masoud Ahmadinia | Coventry University, UK  
 Email: [ae4045@coventry.ac.uk](mailto:ae4045@coventry.ac.uk)
 
 Dr William (Billy) Schoenberg | isee systems  
 Email: [bschoenberg@iseesystems.com](mailto:bschoenberg@iseesystems.com)
-
-**Research, methodology and manuscript enquiries**
-
-Dr Anna Pagani | King's College London, UK  
-Email: [anna.pagani@kcl.ac.uk](mailto:anna.pagani@kcl.ac.uk)
 
 Ms Jaime Bainbridge | University College London, UK   
 Email: [jaime.bainbridge@ucl.ac.uk](mailto:jaime.bainbridge@ucl.ac.uk)
