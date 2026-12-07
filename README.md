@@ -4,9 +4,11 @@
 
 CLD Explorer is a Python-based research tool for exploring, comparing and selectively aggregating causal loop diagrams. It supports system dynamics and participatory systems mapping by helping researchers identify commonalities, differences and contradictions across stakeholder mental models while retaining the provenance of causal relationships.
 
-**Version:** 1.01
+**Version:** v28.2 Local  
 **Source repository:** [CLD Explorer](https://github.com/ahmadininm/CLD-Explorer)  
 **Deployment:** Runs on the user’s own computer, with no hosted application, external AI service or API key required.
+
+**Important:** This is experimental research software, provided as is for independent local use at the user’s own risk. Read the [data privacy and disclaimer](#data-privacy-and-disclaimer) before installing or using it.
 
 ## Research background
 
@@ -24,7 +26,7 @@ Although developed in the context of social housing, the software is intended to
 
 - Import XMILE (`.xmile`, `.xml`) files and, with the optional authorised converter, Vensim (`.mdl`) files.
 - Extract and store variables, causal links, polarities and stakeholder metadata in a temporary, session-specific local SQLite database.
-- Inspect and edit causal links, perform local structural checks and export Mermaid graph code.
+- Inspect causal links and edit existing link polarities, types and notes, perform local structural checks and export Mermaid graph code.
 - Identify potential variable merges using lexical NLP, synonym rules, alias history and one-hop causal context as a supporting signal.
 - Review, reject, rename or confirm candidate merges using adjustable thresholds; the Validation mode is intended for manual review.
 - Inspect the merged-variable table, filter by anchor and export the table as CSV. Identically labelled variables may be combined automatically under one canonical label; this table includes both these shared labels and confirmed merges.
@@ -95,7 +97,7 @@ Third-party converter redistribution is subject to the applicable licence and no
 
 The original study included five synthetic verification scenarios and comparison with manual aggregation. The locally distributed version removes the optional external embeddings and conversational feature. It retains the original lexical/contextual fallback, but candidate suggestions may differ from those generated using the embedding-enabled research version. Record the version, threshold, selected maps and confirmed merges for reproducibility. The similarity score is not a calibrated probability of conceptual equivalence. The software supports, rather than replaces, human judgement.
 
-Feedback loops in an aggregated graph may combine causal links from multiple actors; inspect the source CLDs and ownership information before attributing loops to one participant. The full-map view does not guarantee that all selected maps are connected. Very large diagrams may exceed browser canvas or local memory limits. Use the SVG or PDF figure formats when appropriate. The software is intended for qualitative CLD exploration, not numerical system dynamics simulation.
+Feedback loops in an aggregated graph may combine causal links from multiple actors; inspect the source CLDs and ownership information before attributing loops to one participant. The full-map view does not guarantee that all selected maps are connected. Very large diagrams and exhaustive feedback-loop enumeration may exceed browser canvas, processing-time or local memory limits. CSV exports prefix potentially formula-like text with an apostrophe as a precaution; the underlying model labels remain unchanged. Open CSV files as text or import columns as text, and do not enable untrusted formulas. Use the SVG or PDF figure formats when appropriate. The software is intended for qualitative CLD exploration, not numerical system dynamics simulation.
 
 ## Data privacy and disclaimer
 
@@ -103,13 +105,22 @@ CLD Explorer is research software designed for local execution. The application 
 
 Each session uses an independent temporary SQLite database on the user's computer. Reset database clears the current session only. Source model files are not intentionally modified. Export needed results before resetting or closing the application; data are temporary and sessions may be lost. Temporary directories are normally removed when the session is released or the process exits normally, but crashes, backups, OS caches and browser downloads may leave copies. Reset is not secure erasure and does not remove original model files or previously downloaded exports.
 
-Users are responsible for their computing environment, data permissions, backups, confidentiality and compliance with applicable legal, institutional and research ethics requirements. Confidential or personal data should only be processed in an appropriately authorised and secured local environment. Do not publish research data or sensitive logs in GitHub issues. A modified or separately hosted installation is the responsibility of its operator.
+### Independent use and user responsibilities
 
-The software is provided on an “as is” and “as available” basis, without warranties of accuracy, security, fitness for a particular purpose or availability. To the extent permitted by applicable law and the applicable software licence, the developers and contributors disclaim liability for losses or damages arising from use of the software. Nothing in this notice excludes liabilities or statutory obligations that cannot lawfully be excluded.
+The software is supplied as an experimental research tool for qualitative exploration, education and independent analysis. It is not a managed service, secure data repository, certified decision-support system or substitute for professional judgement. Downloading the software from GitHub does not transmit model files to the research team. GitHub and other services used to obtain software or dependencies are subject to their own terms and privacy policies.
+
+Installation, operation and reliance on the software and its outputs are at the user's own risk, subject to applicable law. Users are responsible for deciding whether it is suitable for their intended purpose; validating imported models, suggested merges and results; maintaining independent backups; using supported software dependencies; securing their own devices, local server, temporary files and exports; and obtaining all necessary permissions and complying with applicable legal, contractual, institutional and research ethics obligations. Do not expose the local service to other devices or the internet, including through a tunnel, proxy or port forwarding. A third party that modifies or hosts the software is responsible for its own operation and processing of data. Do not share confidential model content, personal data, credentials or sensitive logs in public issues or support requests.
+
+### No warranty and limitation of liability
+
+To the maximum extent permitted by applicable law and the authorised software licence, the software and accompanying materials are provided **“AS IS” and “AS AVAILABLE”**, without express or implied warranties, including as to accuracy, completeness, reliability, security, confidentiality, availability, merchantability, fitness for a particular purpose or non-infringement. The developers, contributors and relevant rights holders make no commitment to provide support, maintenance, updates, security patches or continued availability. They do not operate or administer users' local installations.
+
+To the maximum extent permitted by applicable law and the authorised software licence, the developers, contributors and relevant rights holders disclaim liability for claims, losses or damages arising from installation, use, misuse, modification, inability to use or reliance on the software or its outputs, including loss or corruption of data, unauthorised disclosure, interruption, and indirect or consequential loss. Nothing in this notice excludes or restricts liability for fraud, death or personal injury caused by negligence, or any other liability, statutory right or obligation that cannot lawfully be excluded or restricted. The applicable software licence governs the permissions to use, copy, modify and redistribute the code; this notice does not itself grant additional intellectual property rights or override mandatory law.
+
 
 ## Versioning and citation
 
-CLD Explorer is actively developed. The application may receive refinements, bug fixes and additional functionality following the version described in the associated manuscript. For reproducible research, please record the software release or commit used in your analysis.
+The distributed version may differ from the version described in the associated manuscript. Updates and continued maintenance are not guaranteed. For reproducible research, please record the software release or commit used in your analysis.
 
 If you use CLD Explorer in academic work, please cite the associated manuscript and the software version used. Full bibliographic details and the DOI can be added following publication.
 
@@ -134,3 +145,7 @@ Email: [jaime.bainbridge@ucl.ac.uk](mailto:jaime.bainbridge@ucl.ac.uk)
 ## Licence and data availability
 
 Software reuse and redistribution are subject to the licence authorised by the relevant rights holders. Third-party software remains subject to its own licence and notices. Where a licence has not yet been authorised, availability of the source code does not itself grant permission to redistribute it. The interview-derived CLDs and associated research data are not automatically covered by a software licence. Please contact the research team regarding data access and reuse permissions. Report suspected security vulnerabilities privately to the technical contacts above, without including confidential model content.
+
+
+
+
