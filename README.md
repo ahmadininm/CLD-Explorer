@@ -37,7 +37,7 @@ Although developed in the context of social housing, the tool is intended to sup
 
 ## Technical implementation
 
-The application uses Python, Streamlit (local interface), SQLite, NetworkX, PyVis, pandas, NumPy, SciPy and Matplotlib. No external AI functionality, API credentials, Streamlit Cloud account or university logos are required. Image export uses the browser and Matplotlib; no separate Chromium or Playwright installation is required.
+The application uses Python, Streamlit (local interface), SQLite, NetworkX, PyVis, pandas, NumPy, SciPy and Matplotlib. No external AI functionality, API credentials or Streamlit Cloud account are required. Image export uses the browser and Matplotlib; no separate Chromium or Playwright installation is required.
 
 ## Installation and local execution
 
