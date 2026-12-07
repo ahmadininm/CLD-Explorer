@@ -981,15 +981,20 @@ def get_links_dataframe(map_id):
 def update_links_dataframe(map_id, df):
     conn = sqlite3.connect(get_db_path())
     c = conn.cursor()
-    for _, row in df.iterrows():
-        pol = row["Polarity"]
-        pol = pol if pol in ("Positive", "Negative") else None
-        c.execute(
-            "UPDATE links SET polarity=?, link_type=?, annotation=? WHERE link_id=?",
-            (pol, row["Type"], row["Notes"], int(row["ID"])),
-        )
-    conn.commit()
-    conn.close()
+    try:
+        for _, row in df.iterrows():
+            if pd.isna(row["ID"]):
+                continue  # Only existing links can be edited.
+            pol = row["Polarity"]
+            pol = pol if pol in ("Positive", "Negative") else None
+            c.execute(
+                "UPDATE links SET polarity=?, link_type=?, annotation=? WHERE link_id=? AND map_id=?",
+                (pol, None if pd.isna(row["Type"]) else row["Type"],
+                 None if pd.isna(row["Notes"]) else row["Notes"], int(row["ID"]), map_id),
+            )
+        conn.commit()
+    finally:
+        conn.close()
 
 
 def get_all_variables_for_maps(map_ids):
@@ -2413,11 +2418,22 @@ def local_logic_checks(map_id: str) -> dict:
 # UI
 # -------------------------
 
+def spreadsheet_safe_csv(df):
+    """Prefix potentially executable spreadsheet formulas in exported text cells only."""
+    def safe(value):
+        if isinstance(value, str) and (value.startswith(("\t", "\r", "\n"))
+                or value.lstrip().startswith(("=", "+", "-", "@", "＝", "＋", "－", "＠"))):
+            return "'" + value
+        return value
+    clean = df.apply(lambda col: col.map(safe))
+    return clean.to_csv(index=False).encode("utf-8")
+
+
 def main():
     require_local_configuration()
-    st.title("Causal Loop Diagram (CLD) Explorer - XMILE, Polarity & Loops (v28.1 Local)")
+    st.title("Causal Loop Diagram (CLD) Explorer - XMILE, Polarity & Loops (v28.2 Local)")
     st.caption("Local research software. Model data stay on this computer during intended local use. "
-               "Use authorised data and a secure computing environment; see README for limitations.")
+               "Use at your own risk, with authorised data, backups and a secure computing environment; see README for limitations.")
     init_db()
 
     st.sidebar.header("Controls")
@@ -2466,7 +2482,7 @@ def main():
             for idx, mod_file in enumerate(uploaded_model_files):
                 stakeholder = codes[idx]
                 map_id = generate_map_id(stakeholder)
-                raw = mod_file.read()
+                raw = mod_file.getvalue()
                 suffix = Path(mod_file.name).suffix.lower()
 
                 try:
@@ -2502,6 +2518,9 @@ def main():
                     st.sidebar.error(f"Error processing {mod_file.name}: {e}")
                     continue
 
+                if not parsed["variables"]:
+                    st.sidebar.error(f"No usable CLD variables found in {mod_file.name}.")
+                    continue
                 md = parsed.get("meta_data", {}) | {
                     "ingest_file": mod_file.name,
                     "ingest_format": used_format,
@@ -2511,7 +2530,7 @@ def main():
 
                 if idx < len(uploaded_img_files):
                     imgf = uploaded_img_files[idx]
-                    b = imgf.read()
+                    b = imgf.getvalue()
                     store_image_in_db(stakeholder, map_id, imgf.name, b)
 
                 parse_report.append(
@@ -2530,7 +2549,7 @@ def main():
                 st.write("Parse summary")
                 st.dataframe(pd.DataFrame(parse_report))
                 invalidate_analysis()
-            st.rerun()
+            # Continue rendering from the updated database; retain batch messages on screen.
 
     conn = sqlite3.connect(get_db_path())
     try:
@@ -2596,7 +2615,7 @@ def main():
         with c1:
             st.write(f"Variables parsed ({len(vars_df)} shown). Export below.")
             st.dataframe(vars_df, use_container_width=True, height=320)
-            csv_vars = vars_df.to_csv(index=False).encode("utf-8")
+            csv_vars = spreadsheet_safe_csv(vars_df)
             st.download_button(
                 "Download variables CSV",
                 data=csv_vars,
@@ -2606,7 +2625,7 @@ def main():
         with c2:
             st.write("First links parsed. Export below.")
             st.dataframe(links_df, use_container_width=True, height=320)
-            csv_links = links_df.to_csv(index=False).encode("utf-8")
+            csv_links = spreadsheet_safe_csv(links_df)
             st.download_button(
                 "Download links CSV",
                 data=csv_links,
@@ -2621,7 +2640,8 @@ def main():
         edited_df = st.data_editor(
             df_links,
             use_container_width=True,
-            num_rows="dynamic",
+            num_rows="fixed",
+            disabled=["ID", "Source", "Target", "Owner", "AllOwners"],
             key=f"editor_{map_id_for_table}",
             column_config={
                 "Polarity": st.column_config.SelectboxColumn(options=["Positive", "Negative", "None"])
@@ -2668,7 +2688,8 @@ def main():
     )
     selected_maps_for_merge = st.multiselect("Choose two or more maps:", map_ids_list)
     sim_threshold = st.slider("Similarity threshold", 0.00, 0.98, 0.80, 0.01)
-    skip_done = st.checkbox("Hide items already merged by name", value=True)
+    st.caption("Variables already sharing a canonical label are excluded from candidate pairs.")
+    skip_done = True
     merge_mode = st.radio(
         "Suggestion mode",
         ["Conservative", "Validation"],
@@ -2699,7 +2720,7 @@ def main():
         else:
             st.info(
                 f"No groups found at {eff_threshold:.2f}. "
-                "Try unticking the hide option or reduce by about 0.05."
+                "Try reducing the threshold by about 0.05."
             )
 
     if "merge_groups" in st.session_state and st.session_state["merge_groups"]:
@@ -2846,10 +2867,10 @@ def main():
             )
         st.download_button(
             "Download all merged variables (CSV)",
-            data=df_merged.rename(columns={
+            data=spreadsheet_safe_csv(df_merged.rename(columns={
                 "anchor_variable": "Anchor variable", "merged_variable": "Original variable",
                 "map_id": "CLD", "actor": "Actor",
-            }).to_csv(index=False).encode("utf-8"),
+            })),
             file_name="merged_variables.csv",
             mime="text/csv",
             key="dl_merged_csv",
