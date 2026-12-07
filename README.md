@@ -4,7 +4,7 @@
 
 CLD Explorer is a Python-based research tool for exploring, comparing and selectively aggregating causal loop diagrams. It supports system dynamics and participatory systems mapping by helping researchers identify commonalities, differences and contradictions across stakeholder mental models while retaining the provenance of causal relationships.
 
-**Version:** v28.1 Local  
+**Version:** 1.01
 **Source repository:** [CLD Explorer](https://github.com/ahmadininm/CLD-Explorer)  
 **Deployment:** Runs on the user’s own computer, with no hosted application, external AI service or API key required.
 
