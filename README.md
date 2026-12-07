@@ -128,8 +128,8 @@ Email: [bschoenberg@iseesystems.com](mailto:bschoenberg@iseesystems.com)
 Dr Anna Pagani | King's College London, UK  
 Email: [anna.pagani@kcl.ac.uk](mailto:anna.pagani@kcl.ac.uk)
 
-Dr William (Billy) Schoenberg | isee systems  
-Email: [bschoenberg@iseesystems.com](mailto:bschoenberg@iseesystems.com)
+Ms Jaime Bainbridge | University College London, UK   
+Email: [jaime.bainbridge@ucl.ac.uk](mailto:jaime.bainbridge@ucl.ac.uk)
 
 ## Licence and data availability
 
