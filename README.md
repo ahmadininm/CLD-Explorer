@@ -6,7 +6,8 @@ CLD Explorer is a Python-based research tool for exploring, comparing and select
 
 **Version:** v1.28 Local  
 **Source repository:** [CLD Explorer](https://github.com/ahmadininm/CLD-Explorer)  
-**Deployment:** Runs on the user’s own computer, with no hosted application, external AI service or API key required.
+**Deployment:** Runs on the user’s own computer, with no hosted application, external AI service or API key required.  
+**Licence:** [MIT](LICENSE) (CLD Explorer source code; third-party components are licensed separately).
 
 **Important:** The CLD Explorer research code is made available free of charge for independent local use, subject to the applicable licence. Users download, set up, execute and use the code and its outputs at their own risk, subject to applicable law. Please read the [data privacy and disclaimer](#data-privacy-and-disclaimer) before use and cite the associated research when using the tool in academic work.
 
@@ -27,7 +28,7 @@ Although developed in the context of social housing, the tool is intended to sup
 - Import XMILE (`.xmile`, `.xml`) files and, with the optional authorised converter, Vensim (`.mdl`) files.
 - Extract and store variables, causal links, polarities and stakeholder metadata in a temporary, session-specific local SQLite database.
 - Inspect causal links and edit existing link polarities, types and notes, perform local structural checks and export Mermaid graph code.
-- Identify potential variable merges using lexical NLP, synonym rules, alias history and one-hop causal context as a supporting signal.
+- Identify potential variable merges using deterministic, rule-based natural language processing (NLP), combining lexical similarity, synonym rules, alias history and one-hop causal context as a supporting signal.
 - Review, reject, rename or confirm candidate merges using adjustable thresholds; the Validation mode is intended for manual review.
 - Inspect the merged-variable table, filter by anchor and export the table as CSV. Identically labelled variables may be combined automatically under one canonical label; this table includes both these shared labels and confirmed merges.
 - Generate interactive sub-diagrams or full-map views, highlighting the anchor and colouring shared variables brown. Full maps can contain disconnected components.
@@ -37,23 +38,25 @@ Although developed in the context of social housing, the tool is intended to sup
 
 ## Technical implementation
 
-The application uses Python, Streamlit (local interface), SQLite, NetworkX, PyVis, pandas, NumPy, SciPy and Matplotlib. No external AI functionality, API credentials or Streamlit Cloud account are required. Image export uses the browser and Matplotlib; no separate Chromium or Playwright installation is required.
+The application uses Python, Streamlit (local interface), SQLite, NetworkX, PyVis, pandas, NumPy, SciPy and Matplotlib. Candidate matching uses deterministic, rule-based NLP: label normalisation, token overlap, fuzzy string comparison, predefined synonym rules and retained alias history. One-hop causal context can strengthen an existing lexical match but cannot trigger a match on its own. The local version does not use machine learning models, embeddings, generative AI or large language models (LLMs) during execution. No external AI services, API credentials or Streamlit Cloud account are required. Image export uses the browser and Matplotlib; no separate Chromium or Playwright installation is required.
 
 ## Installation and local execution
 
-Python 3.11 is recommended. A web browser is required. Internet access is normally needed only to download the source code, Python and dependencies. No GitHub or Streamlit account is needed for a publicly accessible repository. Install dependencies only from trusted sources. Do not expose the local Streamlit port to a network or deploy the tool to a public service.
+**Python 3.11 is recommended** and has been used successfully to launch the tool. Newer Python versions may not be compatible with all dependencies; installation problems have been reported with Python 3.14. If multiple Python versions are installed, explicitly select Python 3.11 when creating the virtual environment. A web browser is required. Internet access is normally needed only to download the source code, Python and dependencies. No GitHub or Streamlit account is needed for a publicly accessible repository. Install dependencies only from trusted sources. Do not expose the local Streamlit port to a network or deploy the tool to a public service.
 
 Download the repository from [GitHub](https://github.com/ahmadininm/CLD-Explorer) using **Code → Download ZIP**. Extract the entire archive, including the hidden `.streamlit` folder. The following commands must be run from the extracted repository directory (the directory containing `cld_explorer.py` and `requirements.txt`).
 
 ### Windows
 
-1. Install [Python](https://www.python.org/downloads/) and select **Add Python to PATH** during installation. Open the extracted folder in File Explorer, type `cmd` in its address bar and press Enter. Use Command Prompt (not PowerShell) for these commands.
+1. Install [Python 3.11](https://www.python.org/downloads/) and select **Add Python to PATH** during installation, keeping the Windows Python launcher enabled if offered. Open the extracted folder in File Explorer, type `cmd` in its address bar and press Enter. Use Command Prompt (not PowerShell) for these commands.
 2. Create an isolated Python environment and install dependencies (first use only):
 
 ```bat
-python -m venv .venv
+py -3.11 -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
+
+If the `py` launcher is unavailable, run `python --version` to confirm that Python 3.11 is selected, then use `python -m venv .venv` instead of the first command. If an existing `.venv` was created using an incompatible Python version, remove that virtual environment (not your model files) and recreate it with Python 3.11.
 
 3. Start the application:
 
@@ -65,13 +68,15 @@ For subsequent uses, reopen Command Prompt in the same folder and repeat step 3 
 
 ### macOS
 
-1. Install [Python](https://www.python.org/downloads/) if needed. Open Terminal, type `cd ` (with a trailing space), drag the extracted repository folder into Terminal and press Return.
+1. Install [Python 3.11](https://www.python.org/downloads/) if needed. Open Terminal, type `cd ` (with a trailing space), drag the extracted repository folder into Terminal and press Return.
 2. Create an isolated Python environment and install dependencies (first use only):
 
 ```bash
-python3 -m venv .venv
+python3.11 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 ```
+
+If `python3.11` is not recognised, check that Python 3.11 is installed and available in Terminal. Use `python3 -m venv .venv` only if `python3 --version` reports Python 3.11. If necessary, recreate an existing virtual environment that was created with an incompatible Python version.
 
 3. Start the application:
 
@@ -91,23 +96,23 @@ The browser is only the local interface: model uploads are sent to the Python pr
 
 XMILE/XML imports work without Node.js. Direct MDL conversion requires [Node.js](https://nodejs.org/) (18 or later; a supported release is recommended) and a compatible, authorised pair of `xmutil.js` and `xmutil.wasm` files. Place both files beside `cld_explorer.py`, or together in `out/Release/`. Restart the application. The sidebar indicates when conversion is available. No converter is downloaded automatically. If the authorised converter files are unavailable, convert the model to XMILE using an appropriate tool before importing it.
 
-Third-party converter redistribution is subject to the applicable licence and notices. Only obtain and use copies you are authorised to use.
+The converter files `xmutil.js` and `xmutil.wasm` are builds derived from [XMUtil](https://github.com/bobeberlein/xmutil), whose upstream project is distributed under the MIT licence. Credit belongs to the original XMUtil copyright holders and contributors. The converter remains subject to the [original XMUtil licence](https://github.com/bobeberlein/xmutil/blob/master/LICENSE.md) and any applicable third-party notices. Copies of the converter must retain the applicable copyright and licence notices, including the original licence text when redistributed. Only obtain and use copies you are authorised to use.
 
 ## Verification and limitations
 
-The original study included five synthetic verification scenarios and comparison with manual aggregation. The locally distributed version removes the optional external embeddings and conversational feature. It retains the original lexical/contextual fallback, but candidate suggestions may differ from those generated using the embedding-enabled research version. Record the version, threshold, selected maps and confirmed merges for reproducibility. The similarity score is not a calibrated probability of conceptual equivalence. The tool supports, rather than replaces, human judgement.
+The original study included five synthetic verification scenarios and comparison with manual aggregation. The locally distributed version removes the optional external embeddings and conversational feature. It retains the original lexical/contextual fallback, but candidate suggestions may differ from those generated using the embedding-enabled research version. Equivalence of candidate suggestions and analytical results across versions should not be assumed. Record the version, threshold, selected maps and confirmed merges for reproducibility. The similarity score is not a calibrated probability of conceptual equivalence. The tool supports, rather than replaces, human judgement.
 
-Feedback loops in an aggregated graph may combine causal links from multiple actors; inspect the source CLDs and ownership information before attributing loops to one participant. The full-map view does not guarantee that all selected maps are connected. Very large diagrams and exhaustive feedback-loop enumeration may exceed browser canvas, processing-time or local memory limits. CSV exports prefix potentially formula-like text with an apostrophe as a precaution; the underlying model labels remain unchanged. Open CSV files as text or import columns as text, and do not enable untrusted formulas. Use the SVG or PDF figure formats when appropriate. The tool is intended for qualitative CLD exploration, not numerical system dynamics simulation.
+Feedback loops in an aggregated graph may combine causal links from multiple actors; inspect the source CLDs and ownership information before attributing loops to one participant. The full-map view does not guarantee that all selected maps are connected. Very large diagrams and exhaustive feedback-loop enumeration may exceed browser canvas, processing-time or local memory limits. CSV exports may contain user-supplied labels and other model text. Open CSV files as text or import columns as text, and do not enable untrusted formulas. Use the SVG or PDF figure formats when appropriate. The tool is intended for qualitative CLD exploration, not numerical system dynamics simulation.
 
 ## Data privacy and disclaimer
 
-CLD Explorer is experimental research code designed for independent local execution. The authors and contributors do not operate a hosted service for this release or receive model data through its intended local operation. The code does not intentionally transmit model data to the research team or external AI services. The supplied configuration disables usage statistics and uses embedded diagram resources. Third-party libraries and runtimes have not undergone an exhaustive security or network audit. If strict offline processing is required, install dependencies first and then disconnect from the internet or use an approved local firewall policy.
+CLD Explorer is experimental research code designed for independent local execution. The authors and contributors do not operate a hosted service for this release and have no access to users’ locally processed model data through its intended local operation. The code does not intentionally transmit model data to the research team or external AI services. The supplied configuration disables usage statistics and uses embedded diagram resources. Third-party libraries and runtimes have not undergone an exhaustive security or network audit. If strict offline processing is required, install dependencies first and then disconnect from the internet or use an approved local firewall policy.
 
 Each session uses an independent temporary SQLite database on the user's computer. Reset database clears the current session only. Source model files are not intentionally modified. Export needed results before resetting or closing the application; data are temporary and sessions may be lost. Temporary directories are normally removed when the session is released or the process exits normally, but crashes, backups, OS caches and browser downloads may leave copies. Reset is not secure erasure and does not remove original model files or previously downloaded exports.
 
 ### Independent use and user responsibilities
 
-The code is provided for academic, educational and exploratory use. It is not a managed service, secure data repository, certified decision-support system or substitute for professional judgement. Users operate their own local installations independently. Downloading the code from GitHub does not transmit model files to the research team. GitHub and other services used to obtain the code or its dependencies are subject to their own terms and privacy policies.
+The code is intended for academic, educational and exploratory use. It is not a managed service, secure data repository, certified decision-support system or substitute for professional judgement. Users operate their own local installations independently. Downloading the code from GitHub does not transmit model files to the research team. GitHub and other services used to obtain the code or its dependencies are subject to their own terms and privacy policies.
 
 **Users assume responsibility for their own use of the code and its outputs, subject to applicable law.** This includes:
 
@@ -132,7 +137,7 @@ Nothing in this notice excludes or restricts any liability, statutory right or o
 
 The distributed version may differ from the version described in the associated manuscript. Updates and continued maintenance are not guaranteed. For reproducible research, please record the code release or commit used in your analysis.
 
-If you use CLD Explorer in academic work, please cite the associated manuscript and the code version or GitHub commit used. Full bibliographic details and the DOI can be added following publication.
+If you use CLD Explorer in research, academic publications, reports or derived research outputs, please cite the associated research paper and identify the version of the code or GitHub commit used. The manuscript is identified in the Research background section above. Full bibliographic details and the DOI can be added following publication, when available. This citation request reflects academic good practice and is not an additional condition of the MIT licence.
 
 ## Contact
 Dr Anna Pagani | King's College London, UK  
@@ -149,8 +154,8 @@ Email: [jaime.bainbridge@ucl.ac.uk](mailto:jaime.bainbridge@ucl.ac.uk)
 
 ## Licence and data availability
 
-The CLD Explorer source code is made available free of charge for independent local use, subject to the licence or permissions authorised by the relevant rights holders. No fee or subscription is charged by the research team for use of the code. Users are requested to cite the associated manuscript and identify the version used in academic publications and other research outputs.
+The CLD Explorer source code is made available under the [MIT licence](LICENSE). No fee or subscription is charged by the research team for use of the code. Users are requested to cite the associated manuscript and identify the version used in academic publications and other research outputs, as described above.
 
-Permissions to copy, modify and redistribute the code are governed by the applicable licence or express authorisation from the relevant rights holders. Public availability on GitHub does not by itself grant unrestricted redistribution rights. Third-party components, including the optional XMUtil converter, remain subject to their own licences and required notices.
+The MIT licence permits use, copying, modification and redistribution, including commercial use, subject to its terms, including retention of the copyright and permission notices. It provides no warranty and does not create an obligation to provide maintenance or support. Third-party components remain subject to their own licences and required notices. In particular, the optional XMUtil converter (`xmutil.js` and `xmutil.wasm`) is separately licensed under its original MIT licence; see [LICENSE-XMUTIL.md](LICENSE-XMUTIL.md) and the [upstream repository](https://github.com/bobeberlein/xmutil). Retain all applicable third-party copyright and licence notices.
 
-The interview-derived CLDs and associated research data are not covered by permission to use the code. Please contact the research team regarding data access and reuse permissions. Report suspected security vulnerabilities privately to the technical contacts above, without including confidential model content. The contact details are provided for enquiries only and do not imply a commitment to provide ongoing support or maintenance.
+The interview-derived CLDs and associated research data are not covered by permission to use the code. The original interview research was approved by the Bartlett School of Environment Energy and Resources Local Research Ethics Committee (BSEER LREC), University College London, on 16 March 2023. The associated project was registered under UCL data protection reference Z6364106/2023/03/59. The CLDs used in this study were anonymised. This original ethics approval does not constitute approval for independent users’ own research or data processing. Please contact the research team regarding data access and reuse permissions. Report suspected security vulnerabilities privately to the technical contacts (Masoud Ahmadinia or William Schoenberg) above, without including confidential model content. The contact details are provided for enquiries only and do not imply a commitment to provide ongoing support or maintenance.
